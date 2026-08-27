@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <title>Document</title>
+</head>
+    <body class="h-dvh grid grid-cols-1 lg:grid-cols-2">
+    <section class=" grid place-items-center bg-purple-300">
+    <form class="sm:w-[500px] p-2 shadow-2xl bg-blue-300">
+        <h1 class="text-2xl font-bold text-center text-white">Registration</h1>
+        <table class="w-full [&_td]:p-2">
+          <tbody>
+            <tr>
+              <td>
+                <p class="font-bold text-blue-500">Full Name</p>
+                <input type="text"name="name"placeholder="Enter your name"class="w-full h-10 outline outline-white placeholder-white px-2 mt-1"/>
+              </td>
+              <td>
+                <p class="font-bold text-blue-500">User Name</p>
+                <input type="text"name="user"placeholder="Enter your username"class="w-full placeholder-white outline-white h-10 outline px-2 mt-1"/>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <p class="font-bold text-blue-500">Email</p>
+                <input type="email"name="email"placeholder="Enter your email"class="w-full h-10 outline outline-white px-2 mt-1 placeholder-white"/>
+              </td>
+              <td>
+                <p class="font-bold text-blue-500">Phone number</p>
+                <input type="tel"name="phone"placeholder="Enter your phone number"class="w-full placeholder-white outline-white h-10 outline px-2 mt-1"/>
+              </td>
+            </tr>
+            <tr>
+              <td class="" colspan="2">
+                <p class="text-blue-500 font-bold">Gender</p>
+                <input type="radio" name="gender" value="Male" />
+                <label for="" class="text-purple-600">Male</label>
+                <input type="radio" name="gender" value="Female" />
+                <label for="" class="text-purple-600">Female</label>
+                <input type="radio" name="gender" value="Prefer not to say" />
+                <label for="" class="text-purple-600">Prefer not to say</label>
+              </td>
+            </tr>
+            <tr>
+              <td colspan="2">
+                <button class="outline w-full h-10 text-white bg-pink-500 hover:bg-black hover:text-white cursor-pointer">submit</button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </form>
+    </section>
+    <section class="bg-green-200">
+      <ul class="p-2 flex flex-col gap-5 overflow-y-scroll h-[80vh] bg-green-200"></ul>
+    </section>
+
+    <script>
+      const Form = document.querySelector("form");
+      const UL = document.querySelector("ul");
+      let arr = JSON.parse(localStorage.getItem("List")) || [];
+
+      let editId = null;
+
+      Form.addEventListener("submit", (e) => {
+        e.preventDefault();
+
+        const todoForm = new FormData(Form);
+
+        const obj = {};
+
+        for (let [key, value] of todoForm.entries()) {
+          // [name, value]
+          obj[key] = value;
+        }
+
+        if (editId !== null) {
+          arr = arr.map((list) =>
+            list.id === editId ? { ...list, ...obj } : list
+          );
+
+          editId = null;
+        } else {
+          obj.id = arr.length + 1;
+          arr.push(obj);
+        }
+
+        renderTask(arr);
+        localStorage.setItem("List", JSON.stringify(arr));
+        Form.reset();
+      });
+
+      function renderTask(arr) {
+        UL.innerHTML = `
+            ${arr
+              .map(
+                (list, idx) => `
+                <li class="flex items-center gap-5 p-2 shadow-2xl bg-purple-300">
+                    <div class="text-pink-500">${idx + 1}</div>
+                    <div class="flex-1 text-pink-600">${list.name}</div>
+                    <div class="text-pink-400">
+                        <button onclick="handleUpdate(${
+                          list.id
+                        })" class="outline w-15 text-pink-400 hover:bg-pink-400 hover:text-white">Edit</button>
+                    </div>
+                    <div class="text-pink-400"> 
+                        <button onclick="handleDelete(${
+                          list.id
+                        })" class="outline w-15 text-pink-400 hover:bg-pink-400 hover:text-white">Delete</button>
+                    </div>
+                </li>
+            `
+              )
+              .join("")}
+        `;
+      }
+
+      renderTask(arr);
+
+      // Update function
+      function handleUpdate(id) {
+        // console.info(id);
+        const listFind = arr.find((u) => u.id === id);
+        // console.info(listFind)
+
+        const inputAll = Form.querySelectorAll("input");
+
+        inputAll.forEach((input) => {
+          const inputName = input.name;
+
+          input.value = listFind[inputName];
+        });
+
+        editId = id;
+      }
+
+      function handleDelete(id) {
+        arr = arr.filter((list) => list.id !== id);
+        renderTask(arr);
+        localStorage.setItem("List", JSON.stringify(arr));
+      }
+    </script>
+  </body>
+</html>
+    
+</body>
+</html>
